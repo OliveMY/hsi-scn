@@ -1,0 +1,27 @@
+# HSISCN (ELISTA) on ICVL: fine-tune the ARAD stage-1 model on the 35 ICVL
+# training scenes. This is the configuration of the released ICVL checkpoint,
+# and the config to use for validating it.
+MODEL:
+  TYPE: HSISCN_E
+  LOAD: log/hsiscn_arad/BestPSNR.pth  # ARAD stage-1 checkpoint (only needed for training)
+
+TRAIN:
+  LOG: log/hsiscn_icvl
+  LOSS: ['MSE', 1.0, 'WD_ERR_FEAT', 0.33]
+  ITERS: 60000
+  OPTIMIZER: adam
+  LR: 1e-5
+  WARMUP: False
+
+DATASET:
+  NAME: ICVL
+  ROOT: ./preprocessed_data/ICVL
+  RANDOMRATIO: 1.0  # use all the 35 training scenes
+  PRELOAD: True
+  TRANSFORMS:
+    NORMAL_RGB_MEAN: [0.485, 0.456, 0.406]
+    NORMAL_RGB_STD: [0.229, 0.224, 0.225]
+    RANDOM_CROP: 224
+  BATCH_SIZE: 6
+
+VALIDATE_PAD: [-1, -1, -1, -1]  # pad the input to a multiple of 16

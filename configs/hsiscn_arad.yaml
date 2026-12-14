@@ -1,0 +1,23 @@
+# HSISCN (ELISTA) on ARAD-1K, stage 1: train the whole network from scratch.
+MODEL:
+  TYPE: HSISCN_E
+
+TRAIN:
+  LOG: log/hsiscn_arad
+  LOSS: ['MSE', 1.0, 'WD_ERR_FEAT', 0.33]
+  ITERS: 300000
+  OPTIMIZER: adam
+  LR: 2e-4
+  WARMUP: True
+
+DATASET:
+  NAME: ARAD_RE
+  ROOT: ./preprocessed_data/ARAD
+  PRELOAD: True
+  TRANSFORMS:
+    NORMAL_RGB_MEAN: [0.485, 0.456, 0.406]
+    NORMAL_RGB_STD: [0.229, 0.224, 0.225]
+    RANDOM_CROP: 224
+  BATCH_SIZE: 6
+
+VALIDATE_PAD: [-1, -1, -1, -1]  # pad the input to a multiple of 16

@@ -1,0 +1,29 @@
+# HSISCN (ELISTA) on ARAD-1K, stage 2: freeze the backbone of the stage-1 model
+# and re-train the coupled sparse coding layer. This is the configuration of the
+# released ARAD checkpoint, and the config to use for validating it.
+MODEL:
+  TYPE: HSISCN_E
+  LOAD_BB: log/hsiscn_arad/BestPSNR.pth  # stage-1 checkpoint (only needed for training)
+
+TRAIN:
+  LOG: log/hsiscn_arad_ft
+  LOSS: ['MSE', 1.0, 'WD_ERR_FEAT', 0.33]
+  ITERS: 100000
+  OPTIMIZER: adam
+  LR: 2e-4
+  WARMUP: False
+  SWA:
+    START: 80000
+    LR: 2e-6
+
+DATASET:
+  NAME: ARAD_RE
+  ROOT: ./preprocessed_data/ARAD
+  PRELOAD: True
+  TRANSFORMS:
+    NORMAL_RGB_MEAN: [0.485, 0.456, 0.406]
+    NORMAL_RGB_STD: [0.229, 0.224, 0.225]
+    RANDOM_CROP: 224
+  BATCH_SIZE: 6
+
+VALIDATE_PAD: [-1, -1, -1, -1]  # pad the input to a multiple of 16

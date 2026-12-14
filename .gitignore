@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+checkpoints/
+preprocessed_data/
+log/
+tmp_output/

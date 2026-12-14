@@ -6,7 +6,6 @@ import functools
 from .utils import LayerNorm2d
 from .mstpp import MST
 from .csc import CoupleSparseCodingLayer
-from .vision_transformer import vit_huge
 
 
 class UnetSkipConnectionBlock(nn.Module):
@@ -122,13 +121,7 @@ class UnetHSI(nn.Module):
         self.conv1 = nn.Conv2d(3, ngf, 3, 1, 1)
 
         if extra_feat is not None:
-            if extra_feat == 'ijepa':
-                self.extra_feat_model = vit_huge(16)
-                self.extra_feat_model.load_state_dict(torch.load('/home/rudolfmaxx/projects/ijepa/pretrained/Encoder_only_IN1K-vit.h.16-448px-300e.pth.tar', map_location=torch.device('cpu')), strict=False)
-            else:
-                raise NotImplementedError
-            self._freeze_extra_feat_model()
-            self.extra_feat_model.eval()
+            raise NotImplementedError
         else:
             self.extra_feat_model = None
 
@@ -196,7 +189,7 @@ class UnetHSI(nn.Module):
         self.extra_feat_model.requires_grad_(False)
     
     def load_and_freeze_backbone(self, load_dir):
-        ckpt = torch.load(load_dir)["model_state"]
+        ckpt = torch.load(load_dir, map_location="cpu")["model_state"]
         no_final_layer = {k.replace("_orig_mod.", ""): v for k, v in ckpt.items() if "final_conv" not in k}
         self.load_state_dict(no_final_layer, strict=False)
         

@@ -1,12 +1,11 @@
 from yacs.config import CfgNode as CN
-from yaml import Node
 
 cfg = CN()
 
 # Dataset related configuration
 cfg.DATASET = CN()
-cfg.DATASET.NAME = 'ARAD'   # ARAD / ICVL
-cfg.DATASET.ROOT = '/mnt/data/ARAD/'       # root directory of the dataset
+cfg.DATASET.NAME = 'ARAD_RE'   # ARAD_RE / ICVL
+cfg.DATASET.ROOT = './preprocessed_data/ARAD'     # root directory of the dataset
 cfg.DATASET.PRELOAD = True  # if to preload the dataset into memory
 cfg.DATASET.BATCH_SIZE = 8  # train batch size
 
@@ -29,10 +28,10 @@ cfg.DATASET.FTTARGET = []
 
 # model related configuration
 cfg.MODEL = CN()
-cfg.MODEL.TYPE = 'MSTPP'
+cfg.MODEL.TYPE = 'HSISCN_E'  # HSISCN_E (ELISTA) / HSISCN_L (LISTA) / MSTPP / HSCNNPP / HSGAN / SRCGAN
 cfg.MODEL.PRETRAIN = ""
-cfg.MODEL.LOAD = ""
-cfg.MODEL.LOAD_BB = ""
+cfg.MODEL.LOAD = ""       # checkpoint to initialize the whole model from
+cfg.MODEL.LOAD_BB = ""    # checkpoint to load the backbone from; the backbone is then frozen
 
 # train related configuration
 cfg.TRAIN = CN()

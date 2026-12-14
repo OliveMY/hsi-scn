@@ -1,0 +1,14 @@
+torch>=1.13
+torchvision
+torchmetrics>=1.0
+numpy
+scipy
+h5py
+opencv-python
+pandas
+matplotlib
+tqdm
+yacs
+omegaconf
+einops
+tensorboard

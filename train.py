@@ -80,7 +80,7 @@ def train_on_one_dev(rank, world_size, cfg):
     
     # load saved_ckpt
     if len(cfg.MODEL.LOAD) > 0:
-        ckpt = torch.load(cfg.MODEL.LOAD)["model_state"]
+        ckpt = torch.load(cfg.MODEL.LOAD, map_location="cpu")["model_state"]
         model.load_state_dict({k.replace("_orig_mod.", ""): v for k, v in ckpt.items()})
         
     if len(cfg.MODEL.LOAD_BB) > 0:

@@ -1,5 +1,4 @@
 from typing import List
-from matplotlib import axis
 import torch
 import numpy as np
 import math
@@ -115,62 +114,6 @@ class PatchG(object):
 
 
 @torch.no_grad()
-def infer_model_by_patch(
-    model: torch.nn.Module, input_tensor: torch.Tensor, patch_size: int = 224
-):
-    b, c, h, w = input_tensor.shape
-    info = dict(kernel_size=(patch_size, patch_size), dilation=1, stride=36)
-    unfold = torch.nn.Unfold(**info)
-    fold = torch.nn.Fold(output_size=(h, w), **info)
-    divisor = fold(
-        unfold(
-            torch.ones((1, 1, h, w), device=input_tensor.device, dtype=torch.float32)
-        )
-    )
-    unfolded_tensor = (
-        unfold(input_tensor)
-        .reshape(b, c, patch_size, patch_size, -1)
-        .permute(0, 4, 1, 2, 3)
-    )
-    num_patches = unfolded_tensor.shape[1]
-    unfolded_tensor = unfolded_tensor.reshape(
-        b * num_patches, c, patch_size, patch_size
-    )
-
-    output = []
-    for idx in range(math.ceil(b * num_patches / 8)):  # infer with only batch_size 8
-        tt = unfolded_tensor[idx * 8 : (idx + 1) * 8].detach()
-        model_out = model(tt)
-        if isinstance(model_out, torch.Tensor):
-            model_out = [model_out.detach()]
-        else:
-            model_out = [
-                (
-                    mm.detach()
-                    if ii == 0
-                    else torch.linalg.norm(mm, ord=2, dim=1, keepdim=True).detach()
-                )
-                for (ii, mm) in enumerate(model_out)
-            ]
-        output.append(model_out)
-
-    all_output = []
-
-    num_output = len(output[0])
-    for i in range(num_output):
-        out_i = torch.concatenate([oo[i] for oo in output], dim=0)
-        out_i = out_i.reshape(b, num_patches, -1).permute(0, 2, 1)
-        out_i = fold(out_i)
-        out_i = out_i / divisor
-        all_output.append(out_i)
-
-    if num_output == 1:
-        return all_output[0]
-    else:
-        return all_output
-
-
-@torch.no_grad()
 def infer_model_by_patchPG(
     model: torch.nn.Module, input_tensor: torch.Tensor, patch_size: int = 224, patch_stride = None
 ):
@@ -210,31 +153,3 @@ def infer_model_by_patchPG(
         return all_output[0]
     else:
         return all_output
-
-
-if __name__ == "__main__":
-
-    class DummyModule(torch.nn.Module):
-        def __init__(self, *args, **kwargs) -> None:
-            super().__init__(*args, **kwargs)
-            self.conv1 = torch.nn.Conv2d(3, 31, 1, 1, 0)
-
-        def forward(self, in_tensor):
-            return in_tensor, self.conv1(in_tensor)
-
-    # dummy_input = torch.randn(8, 3, 512, 512)
-    # # model = torch.nn.Conv2d(3, 31, 1, 1, 0)
-    # model = DummyModule()
-    # out = infer_model_by_patch(model, dummy_input, 224)
-    # print(out[0].shape, out[1].shape)
-    pg = PatchG(256, 128)
-    dummy_input = torch.randn(1, 3, 482, 512)
-    model = DummyModule()
-    ppp = pg.unfold(dummy_input)
-    out = pg.fold(ppp, [482, 512])
-    # print(dummy_input, out)
-    print(torch.all(torch.abs(out - dummy_input) < 1e-6))
-
-    out_infer1, out_infer2 = infer_model_by_patchPG(model, dummy_input, 224)
-    print(torch.all(torch.abs(out_infer1 - dummy_input) < 1e-6))
-    print(out_infer2.shape)

@@ -7,7 +7,6 @@ from .abc import HSSRDS, HSSRTransform
 from .utils import read_mat, RenderMS
 import numpy as np
 import cv2
-import patchify as ptf
 
 # the keys are the finetuning training set,
 # the values are lists of corresponding test data
@@ -249,89 +248,3 @@ class ICVLFTDataset(HSSRDS):
             return len(self._mat_list)
         else:
             return len(self._mat_file_list)
-
-
-def crop_icvl_dataset(
-    data_root: str, save_root: str, is_train: bool, crop_size: int = 256
-):
-    for mat_file in sorted(glob.glob(os.path.join(data_root, "*.mat"))):
-        mat = read_mat(mat_file)
-
-
-def xyz2bgr(xyz: np.ndarray):
-    x, y, z = np.split(xyz, 3, 2)
-    r = 2.3646 * x - 0.8965 * y - 0.4681 * z
-    g = -0.5152 * x + 1.4264 * y + 0.0888 * z
-    b = 0.0052 * x - 0.0144 * y + 1.0092 * z
-    bgr = np.concatenate([b, g, r], axis=2)
-    print(bgr.shape)
-    return bgr
-
-
-def visualize_icvl_dataset(data_root: str, save_root: str):
-    os.makedirs(save_root, exist_ok=True)
-
-    render = RenderMS(
-        # "/home/rudolfmaxx/projects/MulitpleHSSR/data/cie_files/lin2012xyz10e_5_7sf.csv"
-        "/home/rudolfmaxx/projects/MulitpleHSSR/data/cie_files/ciexyz64_1.csv"
-    )
-    specs = np.linspace(400, 700, 31)
-    f2uint8 = lambda x: np.clip(np.round(x * 255), 0, 255).astype(np.uint8)
-    for mat_file in sorted(glob.glob(os.path.join(data_root, "*.mat"))):
-        mat = read_mat(mat_file)
-        if "__header__" in mat.keys():
-            print(mat_file, "Into __header__")
-            # rgb_ori = mat["rgb"]
-            # rgb_ori = (rgb_ori - rgb_ori.min()) / (rgb_ori.max() - rgb_ori.min())
-            # rgb_ori = rgb_ori.astype(np.float32)
-            mat = mat["ref"] / 4096
-        else:
-            # continue
-            # rgb_ori = np.transpose(mat["rgb"], (2, 1, 0))
-            # rgb_ori = f2uint8(rgb_ori)
-            mat = np.transpose(mat["rad"], (1, 2, 0))[::-1, :, :]
-            # mat = (mat - np.min(mat)) / (np.max(mat) - np.min(mat))  # 4096
-            mat = mat / 4095
-        print(np.histogram(mat))
-        rgb = render.render_ms(mat, specs)
-        # rgb = np.stack([mat[:,:,3], mat[:,:,8], mat[:,:,12]], axis=-1)
-        rgb = cv2.cvtColor(rgb, cv2.COLOR_XYZ2BGR)
-        rgb = (rgb - rgb.min()) / (rgb.max() - rgb.min())
-        # rgb = xyz2bgr(rgb)
-        print(np.histogram(rgb))
-        # out_path_ori = os.path.join(
-        # save_root, os.path.basename(mat_file).replace(".mat", "_ori.png")
-        # )
-        out_path_rer = os.path.join(
-            save_root, os.path.basename(mat_file).replace(".mat", "_rer.png")
-        )
-
-        rgb = f2uint8(rgb)
-        # cv2.imwrite(out_path_ori, cv2.cvtColor(rgb_ori, cv2.COLOR_RGB2BGR))
-        cv2.imwrite(out_path_rer, rgb)
-
-
-if __name__ == "__main__":
-    # visualize_icvl_dataset("/mnt/data/ICVL/original/", "/mnt/data/ICVL/rgb_rendered/")
-    # ds = ICVLDataset(
-    #     "/mnt/data/ICVL/original/",
-    #     "/home/rudolfmaxx/projects/MulitpleHSSR/data/cie_files/ciexyz64_1.csv",
-    #     False,
-    #     None,
-    #     True,
-    # )
-    # count = 0
-    # for mat, rgb in ds:
-    #     # print(ds._mat_file_list[count])
-    #     count += 1
-    #     print(mat.shape, rgb.shape)
-    # icvl_ft = ['Labtest_0910-1513', 'bulb_0822-0903', 'Labtest_0910-1509', 'Lehavim_0910-1717', 'Labtest_0910-1511', 'IDS_COLORCHECK_1020-1223', '4cam_0411-1648', 'objects_0924-1650', 'pepper_0503-1229', 'peppers_0503-1308', 'pepper_0503-1236', 'lehavim_0910-1610', 'plt_0411-1207', 'peppers_0503-1315', 'Lehavim_0910-1718', 'Lehavim_0910-1630']
-    # icvl_train = _get_train_for_ft(icvl_ft)
-    # print(icvl_train)
-    # print(len(icvl_train))
-    # print(len(icvl_train) / len(_get_all_train_set()))
-    # test_list = _get_ft_test_set()
-    # print(test_list[1], test_list[26])
-    
-    for i, (train, test) in enumerate(ICVL_FT_DATA.items()):
-        print('%d & %s & %s \\\\'%(i+1, test, train))

@@ -34,11 +34,11 @@ def get_dataloader(cfg: CN, rank: int = 0, world_size: int = 0):
                 rank=rank,
                 world_size=world_size,
             )
-        elif name == "ICVL":
+        elif name in ("ICVL", "ICVLFT"):  # "ICVLFT" is the legacy name
             cfg_fttarget = cfg.DATASET.FTTARGET
             ft_target = cfg_fttarget if len(cfg_fttarget) > 0 else None
             ds_train = ICVLFTDataset(
-                "/mnt/data/ICVL",
+                cfg.DATASET.ROOT,
                 True,
                 train_transforms,
                 True,
@@ -47,7 +47,7 @@ def get_dataloader(cfg: CN, rank: int = 0, world_size: int = 0):
                 test_set=ft_target,
                 random_ratio=cfg.DATASET.RANDOMRATIO,
             )
-            ds_valid = ICVLFTDataset("/mnt/data/ICVL", False, valid_transforms, False)
+            ds_valid = ICVLFTDataset(cfg.DATASET.ROOT, False, valid_transforms, False)
         else:
             raise NotImplementedError
 
@@ -91,9 +91,9 @@ def get_valid_load(cfg: CN, name: str = None):
         ds_valid = ARADDatasetRe(
             cfg.DATASET.ROOT, False, valid_transforms, cfg.DATASET.PRELOAD
         )
-    elif name == "ICVL":
-        ds_valid = ICVLFTDataset("/mnt/data/ICVL", False, valid_transforms, False)
-    
+    elif name in ("ICVL", "ICVLFT"):
+        ds_valid = ICVLFTDataset(cfg.DATASET.ROOT, False, valid_transforms, False)
+
     else:
         raise NotImplementedError
 
