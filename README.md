@@ -173,7 +173,9 @@ If you find this work useful for your research, please cite our paper:
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project, including the code, the pre-trained models and the pre-processed data we release, is licensed under the [Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/) - see the [LICENSE](LICENSE) file for details. It may be used, shared and adapted for **non-commercial purposes only**, with appropriate credit. For commercial use, please contact the authors.
+
+The pre-processed datasets are derived from [ARAD-1K](https://github.com/boazarad/NTIRE2022_spectral) and [ICVL](https://icvl.cs.bgu.ac.il/hyperspectral/); their use is also subject to the terms of the original datasets.
 
 <!-- ## Acknowledgments
 
